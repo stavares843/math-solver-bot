@@ -15,12 +15,13 @@ A GitHub Actions workflow that replies to issue and pull request comments that a
 | `(1200 - 300) / 4` | `(1200-300)/4` = **225** |
 | `2^10` | `2^10` = **1024** |
 | `5/0` | `5/0` can't be calculated (check for division by zero or a typo). |
-| `+1`, `42`, `2026-12-05`, `looks good` | no reply |
+| `9^99999` | `9^99999` has 95424 digits, too long to post. |
+| `+1`, `42`, `2026-12-05`, `12/05/2026`, `555-1234`, `looks good` | no reply |
 
 ## What it accepts
 
 - Numbers with decimals, `+ - * /`, `^` for whole-number powers, and parentheses. Spaces are ignored.
-- The whole comment has to be the expression, with at least one operator between two numbers. That way `+1`, a lone number or a date doesn't get a reply.
+- The whole comment has to be the expression, with at least one operator between two numbers. That way `+1`, a lone number, a date or a phone number like 555-1234 doesn't get a reply.
 - Results have up to 10 decimal places.
 
 ## Usage

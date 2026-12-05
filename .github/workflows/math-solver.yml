@@ -29,8 +29,11 @@ jobs:
             [[ "$expr" =~ ^[0-9.+*/^()-]+$ ]] || return 0
             # At least one operator between two numbers, so "+1" or "42" are ignored
             [[ "$expr" =~ [0-9.\)][-+*/^][-+\(0-9.] ]] || return 0
-            # Leave dates like 2026-12-05 alone
-            [[ "$expr" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && return 0
+            # Leave full dates and phone-like numbers alone: 2026-12-05, 12/05/2026, 2026/12/05, 555-1234
+            # (two-part forms like 12-05 or 7/2 stay maths)
+            [[ "$expr" =~ ^[0-9]{1,4}-[0-9]{1,2}-[0-9]{2,4}$ ]] && return 0
+            [[ "$expr" =~ ^[0-9]{1,4}/[0-9]{1,2}/[0-9]{2,4}$ ]] && return 0
+            [[ "$expr" =~ ^[0-9]{3}-[0-9]{4}$ ]] && return 0
 
             err="$(mktemp)"
             result="$(BC_LINE_LENGTH=0 timeout 5 bc -l <<< "scale=10; $expr" 2>"$err")"
@@ -44,6 +47,11 @@ jobs:
               result="$(printf '%s' "$result" | sed -E 's/0+$//; s/\.$//')"
             fi
             result="$(printf '%s' "$result" | sed -E 's/^(-?)\./\10./')"
+            # GitHub comments are capped at 65,536 characters; 9^99999 alone is 95,000 digits
+            if [[ ${#result} -gt 1000 ]]; then
+              printf '`%s` has %d digits, too long to post.' "$expr" "${#result}"
+              return 0
+            fi
             printf '`%s` = **%s**' "$expr" "$result"
           }
 
